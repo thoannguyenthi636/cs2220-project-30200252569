@@ -35,3 +35,42 @@ H_MAX = 1e0
 
 # Vaccination policy target
 TARGET_ATTACK_RATE = 0.05
+
+
+class EpidemicModel:
+    """Mathematical model for epidemiological analysis."""
+
+    def __init__(self, r0, s0, gamma=GAMMA):
+        if not np.isfinite(r0) or r0 <= 0:
+            raise ValueError("R0 must be finite and positive.")
+
+        if not 0 <= s0 <= 1:
+            raise ValueError("S0 must be between 0 and 1.")
+
+        if not np.isfinite(gamma) or gamma <= 0:
+            raise ValueError("Gamma must be finite and positive.")
+
+        self.r0 = float(r0)
+        self.s0 = float(s0)
+        self.gamma = float(gamma)
+        self.beta = self.r0 * self.gamma
+
+    def effective_reproduction_number(self):
+        """Return the initial effective reproduction number."""
+        return self.r0 * self.s0
+
+    def initial_growth_rate(self):
+        """Return the initial epidemic growth rate."""
+        return self.beta * self.s0 - self.gamma
+
+    def final_size_equation(self, x):
+        """Return the assigned final-size residual f(x)."""
+        return x - 1 + self.s0 * np.exp(-self.r0 * x)
+
+    def final_size_derivative(self, x):
+        """Return the analytical derivative f'(x)."""
+        return 1 - self.r0 * self.s0 * np.exp(-self.r0 * x)
+
+    def fixed_point_function(self, x):
+        """Return the fixed-point mapping g(x)."""
+        return 1 - self.s0 * np.exp(-self.r0 * x)
