@@ -48,3 +48,26 @@ class RootSolver:
                 fa = fc
 
         return c, max_iter, history, False
+
+        @staticmethod
+    def fixed_point(g, x0, tol=1e-12, max_iter=10000):
+        """Find a root using fixed-point iteration."""
+
+        x = float(x0)
+        history = []
+
+        for iteration in range(1, max_iter + 1):
+
+            x_new = g(x)
+
+            history.append(x_new)
+
+            if not np.isfinite(x_new):
+                return x_new, iteration, history, False
+
+            if abs(x_new - x) < tol:
+                return x_new, iteration, history, True
+
+            x = x_new
+
+        return x, max_iter, history, False
