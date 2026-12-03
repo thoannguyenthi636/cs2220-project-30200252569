@@ -71,3 +71,53 @@ class RootSolver:
             x = x_new
 
         return x, max_iter, history, False
+
+    @staticmethod
+    def secant(f, x0, x1, tol=1e-12, max_iter=10000):
+        """Find a root using the secant method."""
+
+        x0 = float(x0)
+        x1 = float(x1)
+
+        f0 = f(x0)
+        f1 = f(x1)
+
+        history = []
+
+        if f0 == 0:
+            return x0, 0, [x0], True
+
+        if f1 == 0:
+            return x1, 0, [x1], True
+
+        for iteration in range(1, max_iter + 1):
+
+            denominator = f1 - f0
+
+            if denominator == 0:
+                return x1, iteration - 1, history, False
+
+            x2 = x1 - f1 * (x1 - x0) / denominator
+
+            history.append(x2)
+
+            if not np.isfinite(x2):
+                return x2, iteration, history, False
+
+            f2 = f(x2)
+
+            if not np.isfinite(f2):
+                return x2, iteration, history, False
+
+            if f2 == 0 or (
+                abs(x2 - x1) < tol and abs(f2) < tol
+            ):
+                return x2, iteration, history, True
+
+            x0 = x1
+            f0 = f1
+
+            x1 = x2
+            f1 = f2
+
+        return x1, max_iter, history, False
