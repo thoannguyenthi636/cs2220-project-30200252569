@@ -159,4 +159,104 @@ class LinearSolver:
 
         return x, max_iter, residual_history, False
 
+    
+    @staticmethod
+    def gauss_seidel(A, b, x0=None, tol=1e-10, max_iter=10000):
+        """Solve A*x = b using the Gauss-Seidel method."""
 
+        A = np.array(A, dtype=float)
+        b = np.array(b, dtype=float)
+
+        n = len(b)
+
+        if x0 is None:
+            x = np.zeros(n)
+        else:
+            x = np.array(x0, dtype=float, copy=True)
+
+        if np.any(np.abs(np.diag(A)) < 1e-14):
+            raise ValueError("Zero diagonal element.")
+
+        residual_history = [
+            np.linalg.norm(A @ x - b)
+        ]
+
+        if residual_history[-1] < tol:
+            return x, 0, residual_history, True
+
+        for iteration in range(1, max_iter + 1):
+
+            for i in range(n):
+
+                lower = A[i, :i] @ x[:i]
+                upper = A[i, i+1:] @ x[i+1:]
+
+                x[i] = (b[i] - lower - upper) / A[i, i]
+
+            residual = np.linalg.norm(A @ x - b)
+
+            residual_history.append(residual)
+
+            if not np.isfinite(residual):
+                return x, iteration, residual_history, False
+
+            if residual < tol:
+                return x, iteration, residual_history, True
+
+        return x, max_iter, residual_history, False
+
+    
+    @staticmethod
+    def sor(A, b, omega=1.2, x0=None, tol=1e-10, max_iter=10000):
+        """Solve A*x = b using successive over-relaxation."""
+
+        if not 0 < omega < 2:
+            raise ValueError("Omega must be between 0 and 2.")
+
+        A = np.array(A, dtype=float)
+        b = np.array(b, dtype=float)
+
+        n = len(b)
+
+        if x0 is None:
+            x = np.zeros(n)
+        else:
+            x = np.array(x0, dtype=float, copy=True)
+
+        if np.any(np.abs(np.diag(A)) < 1e-14):
+            raise ValueError("Zero diagonal element.")
+
+        residual_history = [
+            np.linalg.norm(A @ x - b)
+        ]
+
+        if residual_history[-1] < tol:
+            return x, 0, residual_history, True
+
+        for iteration in range(1, max_iter + 1):
+
+            for i in range(n):
+
+                lower = A[i, :i] @ x[:i]
+                upper = A[i, i+1:] @ x[i+1:]
+
+                gs_value = (
+                    b[i] - lower - upper
+                ) / A[i, i]
+
+                x[i] = (
+                    (1 - omega) * x[i]
+                    + omega * gs_value
+                )
+
+            residual = np.linalg.norm(A @ x - b)
+
+            residual_history.append(residual)
+
+            if not np.isfinite(residual):
+                return x, iteration, residual_history, False
+
+            if residual < tol:
+                return x, iteration, residual_history, True
+
+        return x, max_iter, residual_history, False
