@@ -49,3 +49,66 @@ class LinearSolver:
             ) / A[i, i]
 
         return x
+
+    
+    @staticmethod
+    def lu_factorization(A):
+        """LU factorization with partial pivoting."""
+
+        U = np.array(A, dtype=float, copy=True)
+
+        n = U.shape[0]
+
+        L = np.eye(n)
+        P = np.eye(n)
+
+        for k in range(n):
+
+            pivot = k + np.argmax(np.abs(U[k:, k]))
+
+            if abs(U[pivot, k]) < 1e-14:
+                raise ValueError("Singular matrix.")
+
+            if pivot != k:
+                U[[k, pivot]] = U[[pivot, k]]
+                P[[k, pivot]] = P[[pivot, k]]
+
+                L[[k, pivot], :k] = L[[pivot, k], :k]
+
+            for i in range(k + 1, n):
+
+                L[i, k] = U[i, k] / U[k, k]
+
+                U[i, k:] -= L[i, k] * U[k, k:]
+
+        return P, L, U
+
+    @staticmethod
+    def lu_solve(A, b):
+        """Solve A*x = b using LU factorization."""
+
+        P, L, U = LinearSolver.lu_factorization(A)
+
+        b = np.array(b, dtype=float)
+        pb = P @ b
+
+        n = len(b)
+
+        # Forward substitution
+        y = np.zeros(n)
+
+        for i in range(n):
+            y[i] = (
+                pb[i] - np.dot(L[i, :i], y[:i])
+            ) / L[i, i]
+
+        # Back substitution
+        x = np.zeros(n)
+
+        for i in range(n - 1, -1, -1):
+            x[i] = (
+                y[i] - np.dot(U[i, i+1:], x[i+1:])
+            ) / U[i, i]
+
+        return x
+
