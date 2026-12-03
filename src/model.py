@@ -156,3 +156,20 @@ class EpidemicModel:
         b[0] = 0.01
 
         return A, b
+
+    
+    def outbreak_curve(self, t):
+        """Return a synthetic asymmetric epidemic wave."""
+
+        peak_cases = 2000.0
+        growth_rate = 0.09
+        peak_day = 45.0
+
+        t = np.asarray(t, dtype=float)
+
+        z = np.exp(
+            -growth_rate * (t - peak_day)
+        )
+
+        return peak_cases * 27 * z / (2 + z)**3
+
