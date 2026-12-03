@@ -121,3 +121,45 @@ class RootSolver:
             f1 = f2
 
         return x1, max_iter, history, False
+
+    @staticmethod
+    def newton(f, df, x0, tol=1e-12, max_iter=10000):
+        """Find a root using the Newton-Raphson method."""
+
+        x = float(x0)
+        history = []
+
+        for iteration in range(1, max_iter + 1):
+
+            fx = f(x)
+            dfx = df(x)
+
+            if not np.isfinite(fx) or not np.isfinite(dfx):
+                return x, iteration - 1, history, False
+
+            if fx == 0:
+                return x, iteration - 1, history, True
+
+            if dfx == 0:
+                return x, iteration - 1, history, False
+
+            x_new = x - fx / dfx
+
+            history.append(x_new)
+
+            if not np.isfinite(x_new):
+                return x_new, iteration, history, False
+
+            f_new = f(x_new)
+
+            if not np.isfinite(f_new):
+                return x_new, iteration, history, False
+
+            if f_new == 0 or (
+                abs(x_new - x) < tol and abs(f_new) < tol
+            ):
+                return x_new, iteration, history, True
+
+            x = x_new
+
+        return x, max_iter, history, False
