@@ -74,3 +74,47 @@ class EpidemicModel:
     def fixed_point_function(self, x):
         """Return the fixed-point mapping g(x)."""
         return 1 - self.s0 * np.exp(-self.r0 * x)
+
+    
+    def age_contact_matrix(self):
+        """Construct a synthetic symmetric age-contact matrix."""
+
+        activity = np.array([
+            1.20, 1.40, 1.10, 1.15,
+            1.00, 0.90, 0.75, 0.65
+        ])
+
+        C = np.zeros((N_AGE_GROUPS, N_AGE_GROUPS))
+
+        for i in range(N_AGE_GROUPS):
+            for j in range(N_AGE_GROUPS):
+                C[i, j] = (
+                    activity[i]
+                    * activity[j]
+                    * np.exp(-abs(i - j) / 1.5)
+                )
+
+        return C
+
+    def normalize_contact_matrix(self, C):
+        """Normalize a symmetric matrix by its spectral radius."""
+
+        eigenvalues = np.linalg.eigvalsh(C)
+        spectral_radius = np.max(np.abs(eigenvalues))
+
+        if spectral_radius <= 0:
+            raise ValueError("Spectral radius must be positive.")
+
+        return C / spectral_radius
+
+    def age_linear_system(self, alpha):
+        """Construct the age-structured system A*x = b."""
+
+        C = self.age_contact_matrix()
+        M = self.normalize_contact_matrix(C)
+
+        A = np.eye(N_AGE_GROUPS) - alpha * M
+        b = np.full(N_AGE_GROUPS, 0.01)
+
+        return A, b
+
