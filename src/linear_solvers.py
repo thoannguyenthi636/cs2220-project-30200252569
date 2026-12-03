@@ -112,3 +112,51 @@ class LinearSolver:
 
         return x
 
+    
+    @staticmethod
+    def jacobi(A, b, x0=None, tol=1e-10, max_iter=10000):
+        """Solve A*x = b using the Jacobi method."""
+
+        A = np.array(A, dtype=float)
+        b = np.array(b, dtype=float)
+
+        n = len(b)
+
+        if x0 is None:
+            x = np.zeros(n)
+        else:
+            x = np.array(x0, dtype=float, copy=True)
+
+        D = np.diag(A)
+
+        if np.any(np.abs(D) < 1e-14):
+            raise ValueError("Zero diagonal element.")
+
+        R = A - np.diag(D)
+
+        residual_history = [
+            np.linalg.norm(A @ x - b)
+        ]
+
+        if residual_history[-1] < tol:
+            return x, 0, residual_history, True
+
+        for iteration in range(1, max_iter + 1):
+
+            x_new = (b - R @ x) / D
+
+            residual = np.linalg.norm(A @ x_new - b)
+
+            residual_history.append(residual)
+
+            if not np.isfinite(residual):
+                return x_new, iteration, residual_history, False
+
+            if residual < tol:
+                return x_new, iteration, residual_history, True
+
+            x = x_new
+
+        return x, max_iter, residual_history, False
+
+
