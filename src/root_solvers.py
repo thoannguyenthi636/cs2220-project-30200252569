@@ -49,7 +49,7 @@ class RootSolver:
 
         return c, max_iter, history, False
 
-        @staticmethod
+    @staticmethod
     def fixed_point(g, x0, tol=1e-12, max_iter=10000):
         """Find a root using fixed-point iteration."""
 
