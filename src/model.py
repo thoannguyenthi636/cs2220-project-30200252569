@@ -118,3 +118,41 @@ class EpidemicModel:
 
         return A, b
 
+    
+    def spatial_contact_matrix(self):
+        """Construct a spatial contact matrix for 20 regions."""
+
+        W = np.zeros((N_REGIONS, N_REGIONS))
+
+        rows = 4
+        cols = 5
+
+        for i in range(N_REGIONS):
+            for j in range(N_REGIONS):
+                row_i, col_i = divmod(i, cols)
+                row_j, col_j = divmod(j, cols)
+
+                distance = (
+                    abs(row_i - row_j)
+                    + abs(col_i - col_j)
+                )
+
+                if i == j:
+                    W[i, j] = 1.0
+                elif distance == 1:
+                    W[i, j] = 0.25
+
+        return W
+
+    def spatial_linear_system(self, alpha):
+        """Construct the spatial system A*x = b."""
+
+        W = self.spatial_contact_matrix()
+        M = self.normalize_contact_matrix(W)
+
+        A = np.eye(N_REGIONS) - alpha * M
+
+        b = np.zeros(N_REGIONS)
+        b[0] = 0.01
+
+        return A, b
