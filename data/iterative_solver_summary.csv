@@ -1,0 +1,7 @@
+System,Method,Iterations,Residual_Norm,Solution_Error,Converged
+Age-structured system,Jacobi,53,7.467777067302386e-11,3.6719028261114476e-10,True
+Age-structured system,Gauss-Seidel,28,7.706697129001593e-11,3.305228134491212e-10,True
+Age-structured system,SOR,15,2.8086498622415872e-11,4.055993697179739e-11,True
+Spatial system,Jacobi,38,9.216119204151259e-11,3.3330028999746813e-10,True
+Spatial system,Gauss-Seidel,18,7.048681021711505e-11,2.9480372667430156e-10,True
+Spatial system,SOR,12,1.5132782291389958e-11,3.1247059727354e-11,True
